@@ -1,5 +1,11 @@
-from pathlib import Path
- 
+"""
+This module serves as a comprehensive demonstration and testing utility for the 
+SkillsFuture Natural Language (NL) pipeline. This is where users can write query and interact 
+with the skills graph database using two distinct approaches:
+1. Direct Python Pipeline execution (bypassing HTTP overhead).
+2. Local API Endpoints via HTTP POST requests.
+"""
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -121,7 +127,7 @@ def main():
     run_template(
         g,
         label="T1 — Skills for a role",
-        question="What skills do I need to become a DevOps Engineer",
+        question="What skills do I need to become a Green Building Engineer",
     )
  
     # Template 2 — fastest path given current skills
@@ -129,7 +135,7 @@ def main():
         g,
         label="T2 — Fastest path from current skills",
         question=(
-            "I know Python and SQL, what is the fastest path to becoming a Data Scientist"
+            "I know Python and SQL, what is the fastest path to becoming a Sustainability Consultant"
         ),
     )
  

@@ -25,7 +25,6 @@ from typing import Callable
 from skillsgraph.nl.entity_resolution import resolve_role, resolve_skills
 from skillsgraph.queries.queries import (
     GraphData,
-    UnknownRoleError,
     gap_analysis,
     learning_path,
     transferable_skills,
