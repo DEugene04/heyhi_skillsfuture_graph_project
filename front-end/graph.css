@@ -1,0 +1,99 @@
+body {
+  display: grid;
+  grid-template-rows: 52px 1fr;
+  grid-template-columns: 216px 1fr 272px;
+  height: 100vh;
+  overflow: hidden;
+  background: #09090b;
+}
+
+/* Dot-matrix background on the graph canvas */
+#graph-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(52, 211, 153, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 28px 28px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+/* vis-network canvas */
+#graph {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 1;
+}
+.vis-tooltip {
+  background: #18181b !important;
+  border: 1px solid #34d399 !important;
+  border-radius: 6px !important;
+  color: #d4d4d8 !important;
+  font-family: "IBM Plex Mono", monospace !important;
+  font-size: 11px !important;
+  padding: 8px 10px !important;
+  box-shadow: 0 4px 20px rgba(52, 211, 153, 0.15) !important;
+  max-width: 220px !important;
+}
+
+/* Loading spinner ring */
+.ring {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #27272a;
+  border-top-color: #34d399;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Staggered connection list */
+.conn-item {
+  animation: fadein 0.18s ease-out both;
+}
+.conn-item:nth-child(2) {
+  animation-delay: 0.03s;
+}
+.conn-item:nth-child(3) {
+  animation-delay: 0.06s;
+}
+.conn-item:nth-child(4) {
+  animation-delay: 0.09s;
+}
+.conn-item:nth-child(5) {
+  animation-delay: 0.12s;
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

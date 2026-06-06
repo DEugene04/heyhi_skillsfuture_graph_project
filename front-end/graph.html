@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillsFuture · Graph Explorer</title>
+
+    <!-- vis-network (standalone UMD bundle — includes styles) -->
+    <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+
+    <!-- Tailwind CDN (JIT — arbitrary values supported) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ["Syne", "sans-serif"],
+              mono: ["IBM Plex Mono", "monospace"],
+            },
+            colors: {
+              graph: {
+                bg: "#09090b",
+                surface: "#111113",
+                panel: "#0f0f11",
+                border: "#27272a",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- App styles (split out for maintainability) -->
+    <link rel="stylesheet" href="/static/graph.css" />
+  </head>
+
+  <body class="font-mono text-zinc-300">
+    <!-- ── HEADER ──────────────────────────────────────────────── -->
+    <header
+      class="col-span-3 bg-graph-surface border-b border-graph-border flex items-center gap-5 px-5 z-10"
+    >
+      <h1
+        class="font-display text-sm font-bold tracking-[0.12em] uppercase text-emerald-400 whitespace-nowrap select-none"
+      >
+        SkillsFuture <span class="text-zinc-700 font-normal">/</span> Graph
+      </h1>
+
+      <!-- Search Bar -->
+      <div class="relative flex-1 max-w-xs">
+        <span
+          class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600 text-xs pointer-events-none select-none"
+          >⌕</span
+        >
+        <input
+          id="search"
+          type="text"
+          placeholder="Search nodes..."
+          autocomplete="on"
+          class="w-full bg-graph-bg border border-graph-border rounded text-xs font-mono text-zinc-300 pl-7 pr-3 py-1.5 placeholder-zinc-700 outline-none focus:border-emerald-500 transition-colors duration-150"
+        />
+      </div>
+
+      <!-- Stats (number of nodes, edges and selected node) -->
+      <div
+        class="ml-auto flex items-center gap-5 text-xs text-zinc-600 font-mono"
+      >
+        <span><b id="stat-nodes" class="text-zinc-400">–</b> nodes</span>
+        <span><b id="stat-edges" class="text-zinc-400">–</b> edges</span>
+        <span id="stat-sel" class="hidden text-emerald-500">
+          · <span id="stat-sel-name"></span>
+        </span>
+      </div>
+    </header>
+
+    <!-- LEFT PANEL (FILTERS) -->
+    <aside
+      class="bg-graph-panel border-r border-graph-border flex flex-col gap-1.5 px-3 py-4 overflow-y-auto z-[5]"
+    >
+      <p
+        class="font-display text-[9px] font-semibold tracking-[0.14em] uppercase text-zinc-600 mb-1 px-1"
+      >
+        Node Types
+      </p>
+
+      <!-- Filter buttons (Sector, Skill Track, Skill, Job Role, Course) -->
+      <button
+        class="filter-btn group flex items-center gap-2.5 w-full px-2.5 py-2 rounded border text-xs font-mono text-left border-zinc-700 hover:border-amber-400 active-btn transition-all duration-150"
+        data-group="Sector"
+        style="--clr: #f59e0b"
+      >
+        <span
+          class="h-2.5 w-2.5 rounded-full flex-shrink-0 shadow-[0_0_6px_var(--clr)]"
+          style="background: var(--clr)"
+        ></span>
+        Sector
+        <span class="ml-auto text-zinc-600 text-[10px]" id="cnt-Sector">–</span>
+      </button>
+
+      <button
+        class="filter-btn group flex items-center gap-2.5 w-full px-2.5 py-2 rounded border text-xs font-mono text-left border-zinc-700 hover:border-sky-400 active-btn transition-all duration-150"
+        data-group="SkillTrack"
+        style="--clr: #38bdf8"
+      >
+        <span
+          class="h-2.5 w-2.5 rounded-full flex-shrink-0 shadow-[0_0_6px_var(--clr)]"
+          style="background: var(--clr)"
+        ></span>
+        Skill Track
+        <span class="ml-auto text-zinc-600 text-[10px]" id="cnt-SkillTrack"
+          >–</span
+        >
+      </button>
+
+      <button
+        class="filter-btn group flex items-center gap-2.5 w-full px-2.5 py-2 rounded border text-xs font-mono text-left border-zinc-700 hover:border-emerald-400 active-btn transition-all duration-150"
+        data-group="Skill"
+        style="--clr: #34d399"
+      >
+        <span
+          class="h-2.5 w-2.5 rounded-full flex-shrink-0 shadow-[0_0_6px_var(--clr)]"
+          style="background: var(--clr)"
+        ></span>
+        Skill
+        <span class="ml-auto text-zinc-600 text-[10px]" id="cnt-Skill">–</span>
+      </button>
+
+      <button
+        class="filter-btn group flex items-center gap-2.5 w-full px-2.5 py-2 rounded border text-xs font-mono text-left border-zinc-700 hover:border-rose-400 active-btn transition-all duration-150"
+        data-group="JobRole"
+        style="--clr: #fb7185"
+      >
+        <span
+          class="h-2.5 w-2.5 rounded-full flex-shrink-0 shadow-[0_0_6px_var(--clr)]"
+          style="background: var(--clr)"
+        ></span>
+        Job Role
+        <span class="ml-auto text-zinc-600 text-[10px]" id="cnt-JobRole"
+          >–</span
+        >
+      </button>
+
+      <button
+        class="filter-btn group flex items-center gap-2.5 w-full px-2.5 py-2 rounded border text-xs font-mono text-left border-zinc-700 hover:border-violet-400 active-btn transition-all duration-150"
+        data-group="Course"
+        style="--clr: #a78bfa"
+      >
+        <span
+          class="h-2.5 w-2.5 rounded-full flex-shrink-0 shadow-[0_0_6px_var(--clr)]"
+          style="background: var(--clr)"
+        ></span>
+        Course
+        <span class="ml-auto text-zinc-600 text-[10px]" id="cnt-Course">–</span>
+      </button>
+
+      <div class="border-t border-graph-border my-2"></div>
+
+      <p
+        class="font-display text-[9px] font-semibold tracking-[0.14em] uppercase text-zinc-600 mb-1 px-1"
+      >
+        Actions
+      </p>
+
+      <!-- Zoom out to fit all the nodes visible in screen -->
+      <button
+        id="btn-fit"
+        class="w-full px-2.5 py-2 rounded border border-zinc-700 text-xs font-mono text-left text-zinc-500 hover:border-emerald-500 hover:text-emerald-400 transition-all duration-150"
+      >
+        ⊞ Fit all nodes
+      </button>
+
+      <button
+        id="btn-reset"
+        class="w-full px-2.5 py-2 rounded border border-zinc-700 text-xs font-mono text-left text-zinc-500 hover:border-emerald-500 hover:text-emerald-400 transition-all duration-150"
+      >
+        ↺ Reset filters
+      </button>
+
+      <button
+        id="btn-physics"
+        class="w-full px-2.5 py-2 rounded border border-zinc-700 text-xs font-mono text-left text-zinc-500 hover:border-emerald-500 hover:text-emerald-400 transition-all duration-150"
+      >
+        ⏸ Pause physics
+      </button>
+
+      <!-- Footer that contains Hints -->
+      <div class="mt-auto pt-4 border-t border-graph-border">
+        <p
+          class="font-display text-[9px] tracking-[0.14em] uppercase text-zinc-700 mb-2 px-1"
+        >
+          Hint
+        </p>
+        <p class="text-[10px] text-zinc-700 px-1 leading-relaxed">
+          Click node to inspect.<br />
+          Double-click to zoom in.<br />
+          Search highlights matches.
+        </p>
+      </div>
+    </aside>
+
+    <!-- GRAPH CANVAS -->
+    <main id="graph-wrap" class="relative overflow-hidden bg-graph-bg">
+      <!-- Loading overlay if graph is not ready yet-->
+      <div
+        id="loading"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-graph-bg z-20 transition-opacity duration-500"
+      >
+        <div class="ring"></div>
+        <p
+          class="font-display text-xs font-semibold tracking-[0.12em] uppercase text-emerald-500 animate-pulse"
+        >
+          Loading graph…
+        </p>
+      </div>
+
+      <!-- Show graph when ready -->
+      <div id="graph"></div>
+    </main>
+
+    <!-- RIGHT PANEL — NODE DETAIL -->
+    <aside
+      class="bg-graph-panel border-l border-graph-border flex flex-col gap-4 p-4 overflow-y-auto z-[5]"
+    >
+      <!-- Empty state -->
+      <div
+        id="detail-empty"
+        class="flex flex-col items-center justify-center h-full gap-3 text-zinc-700 text-center"
+      >
+        <span class="text-3xl opacity-30 select-none">◎</span>
+        <p class="text-[11px] font-mono leading-relaxed">
+          Click any node to<br />inspect its details
+        </p>
+      </div>
+
+      <!-- Node detail (when user clicks on a node) -->
+      <div id="detail-content" class="hidden flex-col gap-4">
+        <!-- Node Type and Name -->
+        <div class="animate-scan">
+          <span
+            id="detail-type"
+            class="inline-block text-[9px] font-display font-semibold tracking-[0.14em] uppercase px-2 py-0.5 rounded-sm border mb-2"
+          ></span>
+          <h2
+            id="detail-name"
+            class="font-display text-base font-bold text-zinc-100 leading-snug"
+          ></h2>
+        </div>
+
+        <!-- Properties (Includes the details of each node) -->
+        <div
+          id="detail-meta"
+          class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[11px] animate-scan"
+        ></div>
+
+        <!-- Connections (Display all connected node, and relationship of the selected one) -->
+        <div>
+          <p
+            class="font-display text-[9px] font-semibold tracking-[0.14em] uppercase text-zinc-600 mb-2"
+          >
+            Connected nodes
+          </p>
+          <div
+            id="detail-conns"
+            class="flex flex-col gap-1 max-h-52 overflow-y-auto pr-1"
+          ></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- App logic (split out for maintainability) -->
+    <script src="/static/graph.js"></script>
+  </body>
+</html>

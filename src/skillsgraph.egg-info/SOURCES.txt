@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+src/skillsgraph.egg-info/PKG-INFO
+src/skillsgraph.egg-info/SOURCES.txt
+src/skillsgraph.egg-info/dependency_links.txt
+src/skillsgraph.egg-info/requires.txt
+src/skillsgraph.egg-info/top_level.txt

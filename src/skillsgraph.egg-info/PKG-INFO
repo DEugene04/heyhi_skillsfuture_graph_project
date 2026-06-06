@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: skillsgraph
+Version: 0.1.0
+Summary: Skill & Competency Graph System — AI Engineer take-home
+Requires-Python: >=3.10
+Requires-Dist: neo4j>=5.20
+Requires-Dist: pydantic>=2.6
+Requires-Dist: python-dotenv>=1.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
